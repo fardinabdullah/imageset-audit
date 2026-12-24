@@ -46,8 +46,22 @@ Annotation guidelines, a Label Studio setup and export to common formats
 - Near-duplicate thresholds depend on the dataset and are reported with every result.
 
 ## Datasets and credits
-Each dataset used here belongs to its creators and is used under its licence.
-No datasets are redistributed in this repository. *(List to be added.)*
+Each dataset belongs to its creators and is used under its licence. No datasets
+are redistributed in this repository; a script downloads them from their official
+sources.
+
+| Dataset | Used for | Licence |
+|---|---|---|
+| [SMC-LUD](https://doi.org/10.6084/m9.figshare.29755535.v1) liver ultrasound, Tak et al. 2026 ([paper](https://doi.org/10.1038/s41597-026-07023-7)) | Patient leakage | CC BY 4.0 |
+| [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), Krizhevsky 2009 | Duplicates, label errors | No explicit licence found; citation requested |
+| [ciFAIR-10](https://cvjena.github.io/cifair/), Barz and Denzler 2020 | Duplicate-free comparison | No explicit licence found; citation requested |
+| [Label error list](https://github.com/cleanlab/label-errors), Northcutt et al. 2021 | Checking our label results | Apache-2.0 |
+
+To download and prepare them (about 1.7 GB):
+
+```bash
+python -m imageset_audit.prepare cifar10 smc_lud
+```
 
 ## About
 Built by Fardin Abdullah, with AI assistance, as a learning and portfolio project.

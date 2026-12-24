@@ -1,0 +1,47 @@
+# Where each dataset comes from and how it is prepared.
+# `sha256` protects us from broken or changed downloads.
+
+cifar10:
+  title: CIFAR-10 and ciFAIR-10
+  licence: No explicit licence found. The authors ask users to cite their report.
+  credit:
+    - "Krizhevsky (2009), Learning Multiple Layers of Features from Tiny Images."
+    - "Barz and Denzler (2020), Do We Train on Test Data? Purging CIFAR of Near-Duplicates."
+    - "Northcutt, Athalye and Mueller (2021), Pervasive Label Errors in Test Sets."
+  files:
+    archive:
+      url: https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
+      name: cifar-10-python.tar.gz
+      sha256: 6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce
+    cifair:
+      url: https://github.com/cvjena/cifair/releases/download/v1.0/ciFAIR-10.zip
+      name: ciFAIR-10.zip
+      sha256: 24b6bec47fb01c56fb150b501d053ea1d1f983cdb8410d4ce5bba1d25b5cff0e
+    # Published answers, used only to validate the tool.
+    known_train_test_duplicates:
+      url: https://raw.githubusercontent.com/cvjena/cifair/4c2764277f5fda8fec6784a78c1818eab13236c5/meta/duplicates_cifar10.csv
+      name: cifar10_known_duplicates_train_test.csv
+      sha256: 4cb7e99a7dfff346082c9d8fa4c2989a196e4a37d1e58f75936046696f1ba6a4
+    known_test_duplicates:
+      url: https://raw.githubusercontent.com/cvjena/cifair/4c2764277f5fda8fec6784a78c1818eab13236c5/meta/duplicates_cifar10_test.csv
+      name: cifar10_known_duplicates_test.csv
+      sha256: ef7b33e2f32d056cdb342046b437ee819541a07cb3bb0520a3ada9b9c035f532
+    known_label_errors:
+      url: https://raw.githubusercontent.com/cleanlab/label-errors/6d5d6b31a13216290afc40e5c6319399c4d15c06/mturk/cifar10_mturk.json
+      name: cifar10_known_label_errors.json
+      sha256: 81b2c16c9eee060d6cc2390f6bbce1e0e7be0a050574be5177c9428f3596b5b5
+
+smc_lud:
+  title: SMC-LUD liver ultrasound (HCC vs hemangioma)
+  licence: CC BY 4.0
+  credit:
+    - "Tak et al. (2026), SMC-LUD, Scientific Data, doi:10.1038/s41597-026-07023-7."
+  files:
+    archive:
+      url: https://ndownloader.figshare.com/files/61675561
+      name: smc_lud.zip
+      sha256: 754b629f2b98e22b4b8466ec01831a932183ca836de4bc377daee9aa678f9d70
+  # Our own clean split: every patient is placed in exactly one split.
+  patient_split:
+    seed: 42
+    ratios: {train: 0.7, val: 0.2, test: 0.1}

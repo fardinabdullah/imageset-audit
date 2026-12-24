@@ -15,17 +15,16 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
 - [x] Create the public GitHub repo, first commit, push, one Issue per phase.
 
 ## Phase 1 — Choose the datasets
-- [ ] Check current download links, sizes and licences, and tell me what you found.
-      Candidates:
-      - A dataset with published, known label errors (e.g. the CIFAR-10 test set,
-        with the label errors listed by Northcutt et al., "Pervasive Label Errors
-        in Test Sets", 2021). Used to validate the label-error checks.
-      - A dataset with known near-duplicates across splits (e.g. CIFAR-10, where
-        test/train near-duplicates were documented in the "ciFAIR" work).
-      - A medical imaging dataset relevant to my experience (e.g. the Kaggle brain
-        tumour MRI dataset by Masoud Nickparvar, where duplicates have been reported).
-- [ ] Download script for each, into `data/` (git-ignored). Keep sizes laptop-friendly
-      (use subsets where needed, and say how they were sampled).
+- [x] Check current download links, sizes and licences, and tell me what you found.
+- [x] Chosen: pairs of leaky and clean data, so we can test that the tool finds
+      known problems and stays quiet when they are absent:
+      - SMC-LUD liver ultrasound: the released split (patients overlap) and our own
+        patient-level split of the same images.
+      - CIFAR-10 (documented train/test near-duplicates and published test label
+        errors) and ciFAIR-10 (duplicate test images replaced).
+      - The brain tumour MRI dataset was left out for now.
+- [x] Download script for each, into `data/` (git-ignored), with checksums and a
+      manifest CSV (path, label, split, patient ID).
 
 ## Phase 2 — Basic checks
 - [ ] Load a dataset from a folder-per-class layout or a CSV of paths and labels.
@@ -38,9 +37,18 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
 - [ ] Near-duplicates with perceptual hashes (e.g. pHash), with a tunable threshold.
 - [ ] Near-duplicates with image embeddings (e.g. a small pretrained CNN or CLIP
       model on Colab) and cosine similarity; compare with pHash results.
-- [ ] Leakage: duplicates that sit in different splits (train vs validation/test).
+- [ ] Catch copies that were flipped, rotated or saved in another format.
+- [ ] Leakage: duplicates that sit in different splits (every pair of splits, any
+      split names, and cross-validation folds).
+- [ ] Group leakage: the same patient, video, location or other group in different
+      splits. IDs come from CSV columns or a path pattern; several levels allowed.
+- [ ] Time leakage: test images older than training images, when dates are given.
+- [ ] No split given: report duplicate groups and suggest a safe grouped split.
+- [ ] For each scenario in `docs/split_scenarios.md`, answer "problem found",
+      "no problem found" or "could not check", with the reason.
 - [ ] Also flag duplicates with different labels (a strong label-error signal).
-- [ ] Validate on the dataset with documented train/test near-duplicates.
+- [ ] Validate on the leaky/clean pairs: CIFAR-10 vs ciFAIR-10 (duplicates) and
+      SMC-LUD released vs patient-level split (patients).
 
 ## Phase 4 — Label errors
 - [ ] Explain confident learning simply, then use cleanlab.
