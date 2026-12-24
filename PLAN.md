@@ -6,13 +6,13 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
 ---
 
 ## Phase 0 — Setup and name
-- [ ] Suggest 2–3 short professional names; check they are not already used by
+- [x] Suggest 2–3 short professional names; check they are not already used by
       an important project on GitHub or PyPI; let me choose.
-- [ ] Create the structure from `CLAUDE.md`, virtual environment,
+- [x] Create the structure from `CLAUDE.md`, virtual environment,
       `pyproject.toml`, pinned `requirements.txt`, `.gitignore`, MIT `LICENSE`,
       empty `PROGRESS.md`.
-- [ ] pre-commit (ruff, nbstripout), a first tiny test, GitHub Actions CI.
-- [ ] Create the public GitHub repo, first commit, push, one Issue per phase.
+- [x] pre-commit (ruff, nbstripout), a first tiny test, GitHub Actions CI.
+- [x] Create the public GitHub repo, first commit, push, one Issue per phase.
 
 ## Phase 1 — Choose the datasets
 - [ ] Check current download links, sizes and licences, and tell me what you found.
