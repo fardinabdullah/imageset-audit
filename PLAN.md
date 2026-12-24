@@ -27,10 +27,12 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
       manifest CSV (path, label, split, patient ID).
 
 ## Phase 2 — Basic checks
-- [ ] Load a dataset from a folder-per-class layout or a CSV of paths and labels.
-- [ ] Checks: unreadable/corrupt files, blank or near-uniform images, very small
+- [x] Load a dataset from a folder-per-class layout or a CSV of paths and labels.
+- [x] Checks: unreadable/corrupt files, blank or near-uniform images, very small
       or very large images, mixed formats and colour modes, class counts and imbalance.
-- [ ] Tests with small synthetic images for each check.
+- [x] Tests with small synthetic images for each check.
+- [x] Shortcut check (added): does the file format, colour mode or image size give
+      away the label? Added after finding this in SMC-LUD.
 
 ## Phase 3 — Duplicates and leakage
 - [ ] Exact duplicates (file hash).

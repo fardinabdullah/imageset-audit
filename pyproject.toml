@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Fardin Abdullah" }]
-dependencies = ["numpy>=2.0", "pillow>=11.0", "pyyaml>=6.0"]
+dependencies = ["numpy>=2.0", "pandas>=2.2", "pillow>=11.0", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
 dev = ["nbstripout>=0.8", "pre-commit>=4.0", "pytest>=8.0", "ruff==0.17.8"]

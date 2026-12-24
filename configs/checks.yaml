@@ -1,0 +1,26 @@
+# Limits for the basic checks. Every report shows the limits that were used.
+
+# An image is "blank" when at least `blank_share` of its pixels are within
+# `blank_tolerance` brightness levels (out of 255) of its most typical colour.
+blank_share: 0.99
+blank_tolerance: 5
+
+# Width and height limits, in pixels.
+min_side: 32
+max_side: 8000
+
+# Longest side divided by shortest side.
+max_aspect_ratio: 4.0
+
+# Largest class divided by smallest class.
+max_imbalance_ratio: 3.0
+
+# Fewer images than this is too few to learn or test a class well.
+min_class_images: 20
+
+# A file format or colour mode used by fewer images than this share is reported.
+rare_share: 0.05
+
+# A shortcut: the file format, colour mode or image size gives away the label.
+# Reported when guessing from it beats always guessing the largest class by this much.
+shortcut_gain: 0.10

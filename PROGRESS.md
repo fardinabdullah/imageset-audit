@@ -52,3 +52,35 @@ One short entry per phase: date, what was done, key results, open questions.
   reports should show only a few small examples, with credit.
 - "Clean" means clean for one known problem only. ciFAIR-10 can still have label
   errors, and our patient split can still have similar images.
+
+## Phase 2 — Basic checks (2026-12-25)
+
+**Done**
+- `io.py` loads class folders, split/class folders, or a CSV.
+- `checks.py` finds unreadable, blank, very small, very large, oddly shaped,
+  wrongly named and EXIF-rotated images; rare formats and colour modes; missing
+  labels, look-alike class names, small, missing or uneven classes; images listed
+  twice; and "shortcuts" (file properties that give away the label).
+- Limits are in `configs/checks.yaml`. Run: `python -m imageset_audit.checks <dataset>`.
+
+**Key results** (real runs)
+
+| Dataset | Images | Findings |
+|---|---|---|
+| SMC-LUD, full release | 5,385 | 2: file format and image size give away the label |
+| CIFAR-10 | 60,000 | 0 (run before the shortcut check was added; it has one format and one size) |
+
+- **SMC-LUD shortcut:** all 2,716 HCC images are 512x512, and none of the 2,669
+  hemangioma images are. Size alone separates the two classes in every image. All
+  1,554 PNG files are HCC. Checked a second way, from the raw file headers of 600
+  random images.
+- The tool reports 99.0% for size, not 100%, because it does not trust sizes that
+  have fewer than 20 images.
+- A model does not see the file size directly. But resizing non-square images to a
+  square stretches only one class, so it may still learn the difference. We have
+  not tested this yet.
+- A published audit of SMC-LUD (Research Square rs-10755856) also has "native image
+  geometry" in its title, so this is not presented as our discovery.
+
+**Open questions**
+- Does the shortcut change test accuracy? This could be tested in Phase 6.
