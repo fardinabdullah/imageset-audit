@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imageset-audit"
+version = "0.0.1"
+description = "Find duplicates, data leakage, likely label errors and broken files in image datasets."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Fardin Abdullah" }]
+dependencies = ["numpy>=2.0", "pillow>=11.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["nbstripout>=0.8", "pre-commit>=4.0", "pytest>=8.0", "ruff==0.17.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
