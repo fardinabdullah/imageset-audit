@@ -35,21 +35,21 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
       away the label? Added after finding this in SMC-LUD.
 
 ## Phase 3 — Duplicates and leakage
-- [ ] Exact duplicates (file hash).
-- [ ] Near-duplicates with perceptual hashes (e.g. pHash), with a tunable threshold.
-- [ ] Near-duplicates with image embeddings (e.g. a small pretrained CNN or CLIP
-      model on Colab) and cosine similarity; compare with pHash results.
-- [ ] Catch copies that were flipped, rotated or saved in another format.
-- [ ] Leakage: duplicates that sit in different splits (every pair of splits, any
+- [x] Exact duplicates (file hash).
+- [x] Near-duplicates with perceptual hashes (e.g. pHash), with a tunable threshold.
+- [x] Near-duplicates with image embeddings (e.g. a small pretrained CNN or CLIP
+      model) and cosine similarity; compare with pHash results.
+- [x] Catch copies that were flipped, rotated or saved in another format.
+- [x] Leakage: duplicates that sit in different splits (every pair of splits, any
       split names, and cross-validation folds).
-- [ ] Group leakage: the same patient, video, location or other group in different
+- [x] Group leakage: the same patient, video, location or other group in different
       splits. IDs come from CSV columns or a path pattern; several levels allowed.
-- [ ] Time leakage: test images older than training images, when dates are given.
-- [ ] No split given: report duplicate groups and suggest a safe grouped split.
-- [ ] For each scenario in `docs/split_scenarios.md`, answer "problem found",
+- [x] Time leakage: test images older than training images, when dates are given.
+- [x] No split given: report duplicate groups and suggest a safe grouped split.
+- [x] For each scenario in `docs/split_scenarios.md`, answer "problem found",
       "no problem found" or "could not check", with the reason.
-- [ ] Also flag duplicates with different labels (a strong label-error signal).
-- [ ] Validate on the leaky/clean pairs: CIFAR-10 vs ciFAIR-10 (duplicates) and
+- [x] Also flag duplicates with different labels (a strong label-error signal).
+- [x] Validate on the leaky/clean pairs: CIFAR-10 vs ciFAIR-10 (duplicates) and
       SMC-LUD released vs patient-level split (patients).
 
 ## Phase 4 — Label errors

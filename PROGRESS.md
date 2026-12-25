@@ -35,12 +35,12 @@ One short entry per phase: date, what was done, key results, open questions.
 |---|---|---|---|
 | Full, as released | 5,385 | 337 of 360 | 512 of 540 (94.8%) |
 | Without calipers, as released | 2,656 | 153 of 194 | 221 of 268 (82.5%) |
-| Full, our patient split | 5,385 | 0 of 101 | 0 of 707 |
+| Full, our patient split | 5,385 | 0 | 0 of 539 |
 
 - Patient = original folder name (such as `HCC_10`). HCC and hemangioma patients
   are numbered separately, so a person in both classes could not be detected.
-- Our split divides patients 70/20/10. Image shares differ a little, because some
-  patients have more images.
+- Our split was improved in Phase 3: it now balances images, not patients, so it
+  has 3,769 / 1,077 / 539 images (70/20/10) with equal class shares.
 - CIFAR-10: 50,000 train and 10,000 test images. ciFAIR-10 replaces 308 test
   images, including all 286 listed train/test pairs (249 near-duplicates and 37
   "very similar" pairs).
@@ -84,3 +84,53 @@ One short entry per phase: date, what was done, key results, open questions.
 
 **Open questions**
 - Does the shortcut change test accuracy? This could be tested in Phase 6.
+
+## Phase 3 — Duplicates and leakage (2026-12-25)
+
+**Done**
+- `duplicates.py` finds identical files, identical pixels, and near-duplicates,
+  also when an image was flipped, rotated, shifted, cropped or stretched. Hashes
+  and embeddings suggest pairs; a careful pixel comparison confirms them.
+- Two levels: "near" (correlation 0.94 or more) and "possible" (0.90 to 0.94).
+- `leakage.py` checks every pair of splits for duplicates, shared groups (such as
+  patients), dates, class shares, copies with different labels, and copies with
+  different group IDs. It can also suggest a safe split.
+- Run: `python -m imageset_audit.leakage <dataset> --group patient_id`.
+
+**Validation: published CIFAR-10 train/test near-duplicates**
+
+| Method | Found, pairs used for tuning (117) | Found, pairs kept aside (132) |
+|---|---|---|
+| Hashes only | 45.3% | 53.8% |
+| Hashes + embeddings, "near" or "possible" | 89.7% | **94.7%** |
+| Hashes + embeddings, "near" only | 79.5% | 78.0% |
+
+- The pairs kept aside were not used to choose the search settings, but we did look
+  at score summaries of all known pairs while building the comparison step.
+- The tool also reports 801 train/test pairs that are not on the published list. We
+  looked at 32 random ones per level: almost all "near" pairs were real copies,
+  and about half of the "possible" pairs were. This was a quick look by one
+  reviewer (the AI assistant), so it is an estimate.
+
+**Leaky and clean pairs**
+
+| Dataset | Test images with a near copy in train | Including "possible" |
+|---|---|---|
+| CIFAR-10 | 443 of 10,000 | 641 |
+| ciFAIR-10 | 230 of 10,000 | 382 |
+| SMC-LUD, as released | 111 of 540 | 138 |
+| SMC-LUD, our patient split | 2 of 539 | 2 |
+| SMC-LUD, suggested split | 0 of 539 | 0 |
+
+- ciFAIR-10 replaced 308 images. In CIFAR-10, 212 of them had a near copy in train;
+  in ciFAIR-10 none do. The other 230 matches are images that ciFAIR kept, so it
+  is probably not fully free of duplicates.
+- **SMC-LUD patient IDs are not fully reliable.** 12 pairs of patient IDs share
+  matching scans. Looking at the images, 8 of these pairs clearly show the same
+  scan; the other 4 still need a look. This is why our patient split still leaks.
+- The suggested split shows zero leaks partly because it was built with the same
+  matches that are used to check it. Copies the tool misses would not be seen.
+
+**Open questions**
+- CIFAR-10 has 18 duplicate pairs with two different labels: a clue for Phase 4.
+- Searching 60,000 images took 9 to 18 minutes on a busy laptop.
