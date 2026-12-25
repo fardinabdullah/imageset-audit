@@ -7,6 +7,9 @@
 *.h5
 *.onnx
 
+# Full file lists of the sample reports: large, and easy to make again
+/reports/*_data/*.csv
+
 # Secrets
 .env
 .env.*

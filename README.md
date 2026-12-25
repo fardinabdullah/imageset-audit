@@ -3,7 +3,7 @@
 > Find duplicates, data leakage, likely label errors and broken files in image
 > datasets, before you train a model on them.
 
-**Status:** in development. Results below will be filled in from real runs only.
+**Status:** in development. All results below come from real runs.
 
 ## Why this matters
 A model is only as good as its data. Duplicate images across the training and
@@ -14,25 +14,56 @@ to fix them, with the evidence for every finding.
 ## What it checks
 | Check | What it finds |
 |---|---|
-| Basic health | Corrupt or unreadable files, blank images, odd sizes or formats, class imbalance |
-| Duplicates | Exact copies and near-duplicates (perceptual hashes and image embeddings) |
-| Leakage | The same or nearly the same image in different splits |
-| Label errors | Images whose label is likely wrong (confident learning with cleanlab) |
+| Duplicates | Exact copies and near copies, also when flipped, rotated, cropped or resized |
+| Leakage | Copies of an image, or the same patient, object or place, in different splits |
+| Wrong IDs | One image listed under two patient (or other group) IDs |
+| Shortcuts | File size or type that gives away the label |
+| Label errors | Labels that are likely wrong, ranked, with a suggested label |
+| Basic health | Broken, blank or odd files, missing labels, uneven classes |
+
+Every finding comes with its evidence: example images, scores and limits. The report
+says "not checked" when something could not be checked.
 
 ## Quick start
 ```bash
-pip install -r requirements.txt
-pip install --no-deps -e .
+git clone https://github.com/fardinabdullah/imageset-audit
+cd imageset-audit
+pip install -e ".[labels,embeddings]"
 audit path/to/dataset --out report.html
 ```
-*(Exact command to be confirmed when the tool is built.)*
+
+The dataset can be a folder (`train/cat/001.jpg`, or `cat/001.jpg` without splits), or a
+CSV file with a `path` column and optional `label`, `split` and ID columns.
+
+| Option | Meaning |
+|---|---|
+| `--group patient_id` | IDs that must not be shared between splits |
+| `--fast` | Skip the neural networks: quicker, but no label check and fewer near copies found |
+| `--cache folder` | Keep slow results, so the next run is quick |
+| `--settings file.yaml` | Change any limit in [`configs/`](configs) |
+
+Next to the report, the tool writes `flagged_files.csv`, `summary.json` and
+`suggested_split.csv`, a new split that keeps copies and groups together.
+
+For all kinds of splits that the tool can check, see
+[docs/split_scenarios.md](docs/split_scenarios.md).
 
 ## Sample reports
-- *Coming soon: links to real sample reports.*
+Real runs on public datasets. Download a file and open it in a browser:
+- [SMC-LUD liver ultrasound](reports/smc_lud.html): a medical dataset with serious leakage
+- [CIFAR-10](reports/cifar10.html): a popular and quite clean dataset
 
 ## Does it work? Validation
-- *Coming soon: how many published, known label errors and duplicates the tool
-  finds on public datasets.*
+We tested the tool on problems that other people had already published.
+
+| Test | Result |
+|---|---|
+| Known train/test near copies in CIFAR-10, pairs kept aside for testing | 94.7% of 132 found |
+| Known label errors in the CIFAR-10 test set | 21 of 54 in the top 200 of 10,000 images |
+| 300 labels changed on purpose (3%) | 88% marked "likely" wrong; 77% of that list was correct |
+
+Real label errors are much harder to find than random ones, so treat the list as a
+good place to start looking. Methods and limits are in [PROGRESS.md](PROGRESS.md).
 
 ## The effect of leakage
 - *Coming soon: test accuracy with and without cross-split duplicates.*
