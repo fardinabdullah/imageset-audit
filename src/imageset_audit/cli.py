@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+from functools import partial
 from pathlib import Path
 
 from imageset_audit.audit import load_settings, run_audit
@@ -40,7 +41,9 @@ def main(arguments: list[str] | None = None) -> None:
         embeddings = not args.fast and importlib.util.find_spec("torch") is not None
         if not args.fast and not embeddings:
             print("PyTorch is not installed: the label check is skipped.")
-        audit = run_audit(args.dataset, settings, args.cache, embeddings)
+        audit = run_audit(
+            args.dataset, settings, args.cache, embeddings, log=partial(print, flush=True)
+        )
     except (ValueError, FileNotFoundError) as error:
         parser.error(str(error))
     sections = write_report(audit, args.out, args.dataset.stem)

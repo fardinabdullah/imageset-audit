@@ -38,11 +38,24 @@ def uniform_share(pixels: np.ndarray, tolerance: float) -> float:
     """
     step = max(1, max(pixels.shape[:2]) // 512)
     channels = pixels.shape[2] if pixels.ndim == 3 else 1
-    sample = pixels[::step, ::step].reshape(-1, channels).astype(np.float32)
-    if pixels.dtype != np.uint8:  # for example 16-bit medical images
-        tolerance = tolerance / 255 * max(float(np.abs(sample).max()), 1.0)
+    sample = pixels[::step, ::step].reshape(-1, channels)
+    if pixels.dtype == np.uint8:
+        near = [_near_median(sample[:, channel], tolerance) for channel in range(channels)]
+        return float(np.logical_and.reduce(near).mean())
+    # Other types, for example 16-bit medical images.
+    sample = sample.astype(np.float32)
+    tolerance = tolerance / 255 * max(float(np.abs(sample).max()), 1.0)
     near = np.abs(sample - np.median(sample, axis=0)) <= tolerance
     return float(near.all(axis=1).mean())
+
+
+def _near_median(values: np.ndarray, tolerance: float) -> np.ndarray:
+    """Say which 8-bit values are close to their median, found by counting (fast)."""
+    counts = np.cumsum(np.bincount(values, minlength=256))
+    middle = [
+        np.searchsorted(counts, place + 1) for place in ((len(values) - 1) // 2, len(values) // 2)
+    ]
+    return (np.abs(np.arange(256) - np.mean(middle)) <= tolerance)[values]
 
 
 def inspect_image(file: str, tolerance: float) -> dict:

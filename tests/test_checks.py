@@ -174,3 +174,13 @@ def test_mixed_formats_without_a_shortcut(root: Path) -> None:
             noise().save(root / f"{label}/{number}.{'png' if number % 2 else 'bmp'}")
     (root / "a/good.png").unlink()
     assert "label_shortcut" not in found(root, min_class_images=5)
+
+
+def test_fast_uniform_share_equals_the_plain_formula() -> None:
+    """Counting 8-bit values gives exactly the same share as a normal median."""
+    for number in range(60):
+        shape = (*RNG.integers(1, 20, 2), *((3,) if number % 2 else ()))
+        pixels = RNG.integers(0, 40, shape, dtype=np.uint8)
+        colours = pixels.reshape(-1, 3 if number % 2 else 1).astype(float)
+        near = np.abs(colours - np.median(colours, axis=0)) <= 7.5
+        assert uniform_share(pixels, 7.5) == near.all(axis=1).mean()
