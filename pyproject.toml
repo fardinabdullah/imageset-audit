@@ -35,5 +35,3 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# scikit-learn renames this setting in a later version; 1.13 and older accept it.
-filterwarnings = ["ignore:'C' was deprecated:FutureWarning"]

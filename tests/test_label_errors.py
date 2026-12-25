@@ -8,7 +8,7 @@ pytest.importorskip("cleanlab")
 
 from imageset_audit.label_errors import find_label_errors, out_of_sample_probabilities
 
-SETTINGS = {"folds": 5, "seed": 0, "min_class_images": 20}
+SETTINGS = {"folds": 5, "seed": 0, "min_class_images": 20, "min_accuracy": 0.85}
 
 
 def clusters(per_class: int = 60) -> tuple[pd.DataFrame, np.ndarray]:
@@ -44,6 +44,14 @@ def test_copies_stay_in_one_fold() -> None:
     probabilities, classes = out_of_sample_probabilities(points, labels, groups, 5, 0)
     assert classes[probabilities[0].argmax()] == "cat"
     assert np.allclose(probabilities[0], probabilities[1])
+
+
+def test_weak_model_gives_a_warning() -> None:
+    """When the numbers say nothing about the class, the report warns about it."""
+    table, points = clusters()
+    points = np.random.default_rng(1).normal(size=points.shape)
+    summary = find_label_errors(table, points, np.arange(len(table)), SETTINGS)[1]
+    assert "false alarms" in summary["detail"]
 
 
 def test_cases_that_cannot_be_checked() -> None:

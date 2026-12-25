@@ -3,6 +3,9 @@ folds: 5
 seed: 42
 # Classes with fewer images cannot be judged fairly.
 min_class_images: 20
+# If the checking model agrees with fewer labels than this, the report warns that
+# many suggestions are probably false alarms.
+min_accuracy: 0.85
 # The network that describes the images, and the image side it gets, in pixels.
 # The side must be a multiple of 14 for dinov2.
 model: dinov2

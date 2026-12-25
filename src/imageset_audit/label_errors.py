@@ -7,6 +7,8 @@ label, the given label is suspicious. This finds *likely* errors: a human decide
 Needs scikit-learn and cleanlab: pip install -e ".[labels]"
 """
 
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -34,7 +36,10 @@ def out_of_sample_probabilities(
         if len(np.unique(codes[train])) < len(classes):
             raise ValueError("a class has too few independent images for cross-validation")
         model = make_pipeline(StandardScaler(), LogisticRegression(C=0.01, max_iter=1000))
-        model.fit(embeddings[train], codes[train])
+        with warnings.catch_warnings():
+            # scikit-learn 1.10 announces a new name for C; 1.13 and older accept both.
+            warnings.filterwarnings("ignore", "'C' was deprecated", FutureWarning)
+            model.fit(embeddings[train], codes[train])
         probabilities[test] = model.predict_proba(embeddings[test])
     return probabilities, classes
 
@@ -104,5 +109,10 @@ def find_label_errors(
         f"{accuracy:.1%} of all labels (always guessing the largest class: "
         f"{counts.max() / len(labels):.1%})"
     )
+    if accuracy < settings["min_accuracy"]:
+        detail += (
+            f". Warning: the model is weak (below {settings['min_accuracy']:.0%}), so "
+            "many of these are probably false alarms"
+        )
     status = "review" if len(errors) else "ok"
     return errors, {"status": status, "detail": detail, "accuracy": accuracy}
