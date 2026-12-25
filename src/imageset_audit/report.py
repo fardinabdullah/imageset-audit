@@ -375,9 +375,14 @@ class ReportBuilder:
         for row in errors.head(self.examples * 2).itertuples():
             card = self._picture(int(row.position))
             card["facts"] = f"given: {row.label}"
-            card["extra"] = f"suggested: {row.suggested} ({row.suggested_probability:.0%})"
+            card["extra"] = f"{row.level}: {row.suggested} ({row.suggested_probability:.0%})"
             section.singles.append(card)
-        section.evidence_note = "The most suspicious labels, in order."
+        section.evidence_note = "The most suspicious labels, in order. Some will be correct."
+        if len(errors) and (self.audit.findings["check"] == "label_shortcut").any():
+            section.answer += (
+                " Be careful: file properties give away the label in this dataset, so the "
+                "checking model may have used them too."
+            )
         return section
 
     def conflicting_copies(self) -> Section:
@@ -565,7 +570,11 @@ def flagged_files(audit: Audit) -> pd.DataFrame:
             "check": "label_error",
             "path": paths[errors["position"].to_numpy(int)],
             "other_path": "",
-            "detail": "given " + errors["label"].astype(str) + ", suggested " + errors["suggested"],
+            "detail": errors["level"]
+            + ": given "
+            + errors["label"]
+            + ", suggested "
+            + errors["suggested"],
             "score": errors["suggested_probability"],
         }
     )

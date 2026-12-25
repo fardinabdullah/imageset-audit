@@ -1,0 +1,13 @@
+# Settings for the sample report on CIFAR-10.
+label_errors:
+  image_side: 98  # the images are only 32 pixels wide, and there are 60,000 of them
+report:
+  title: CIFAR-10
+  description: >-
+    60,000 small colour images of 10 classes, with the official split. It is one of the
+    most used datasets in machine learning, and known to be quite clean.
+  credit: >-
+    Krizhevsky (2009), Learning Multiple Layers of Features from Tiny Images,
+    www.cs.toronto.edu/~kriz/cifar.html.
+  notes: >-
+    Only a few example images are shown, to explain the findings.

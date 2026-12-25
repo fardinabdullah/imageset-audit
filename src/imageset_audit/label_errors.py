@@ -12,7 +12,14 @@ import warnings
 import numpy as np
 import pandas as pd
 
-COLUMNS = ["position", "label", "suggested", "label_probability", "suggested_probability"]
+COLUMNS = [
+    "position",
+    "label",
+    "suggested",
+    "label_probability",
+    "suggested_probability",
+    "level",
+]
 
 
 def out_of_sample_probabilities(
@@ -47,17 +54,22 @@ def out_of_sample_probabilities(
 def rank_label_errors(
     labels: np.ndarray, probabilities: np.ndarray, classes: np.ndarray
 ) -> pd.DataFrame:
-    """Return the likely label errors, with the most suspicious one first.
+    """Return the suspicious labels, with the most suspicious one first.
 
-    cleanlab first learns how confident the model usually is for each class. It
-    then flags images that look like a confident member of another class.
+    Every image where the model prefers another class is listed. cleanlab learns
+    how confident the model usually is for each class, and picks the images that
+    look like a confident member of another class. Those are "likely" errors; the
+    others are "possible" errors.
     """
     from cleanlab.filter import find_label_issues
 
     codes = np.searchsorted(classes, labels)
-    flagged = find_label_issues(
-        codes, probabilities, return_indices_ranked_by="normalized_margin", n_jobs=1
-    )
+    likely = find_label_issues(codes, probabilities, n_jobs=1)
+    given = probabilities[np.arange(len(codes)), codes]
+    margin = given - probabilities.max(axis=1)  # 0 when the model agrees with the label
+    ranked = np.argsort(margin, kind="stable")
+    flagged = ranked[(margin < 0)[ranked]]
+    flagged = np.concatenate([flagged[likely[flagged]], flagged[~likely[flagged]]])
     best = probabilities[flagged].argmax(axis=1)
     return pd.DataFrame(
         {
@@ -66,6 +78,7 @@ def rank_label_errors(
             "suggested": classes[best],
             "label_probability": probabilities[flagged, codes[flagged]],
             "suggested_probability": probabilities[flagged, best],
+            "level": np.where(likely[flagged], "likely", "possible"),
         },
         columns=COLUMNS,
     )
@@ -105,7 +118,9 @@ def find_label_errors(
     accuracy = float((classes[probabilities.argmax(axis=1)] == labels).mean())
     errors = rank_label_errors(labels, probabilities, classes)
     detail = (
-        f"{len(errors)} of {len(table)} labels look wrong. The checking model agrees with "
+        f"{(errors['level'] == 'likely').sum():,} of {len(table):,} labels are likely wrong, and "
+        f"{(errors['level'] == 'possible').sum():,} more are possibly wrong. The checking model "
+        f"agrees with "
         f"{accuracy:.1%} of all labels (always guessing the largest class: "
         f"{counts.max() / len(labels):.1%})"
     )

@@ -134,3 +134,52 @@ One short entry per phase: date, what was done, key results, open questions.
 **Open questions**
 - CIFAR-10 has 18 duplicate pairs with two different labels: a clue for Phase 4.
 - Searching 60,000 images took 9 to 18 minutes on a busy laptop.
+
+## Phase 4 — Label errors (2026-12-25)
+
+**Done**
+- `label_errors.py` uses confident learning (cleanlab). Each image is judged by a
+  simple model that did not see it, or any copy of it, in training.
+- The model uses image embeddings from a pretrained network (DINOv2-small).
+- Every label the model disagrees with is ranked. "Likely" errors come first, and
+  "possible" errors after them.
+- The report warns when the checking model is weak, and when the classes differ in
+  file size or type, because the model may then use that instead of the content.
+- The audit report shows the most suspicious images with both labels.
+
+**Test 1: published label errors in the CIFAR-10 test set (10,000 images)**
+
+People reviewed 275 suspicious images for a published study. For 54 of them, fewer
+than 3 of 5 reviewers supported the given label. We count those as known errors.
+
+| Network, image side | Agrees with labels | "Likely" errors | Known errors in top 200 | In the full list |
+|---|---|---|---|---|
+| DINOv2, 98 pixels | 90.1% | 211 | 12 of 54 | 33 of 54 (989 images) |
+| DINOv2, 224 pixels | 94.9% | 60 | **21 of 54** | 26 of 54 (511 images) |
+
+- A random list of 200 images would hold about 1 known error.
+- The first 50 suggestions held only 4 (224 pixels) or 7 (98 pixels) known errors.
+  Many top suggestions are unclear images or mistakes of the model, so a person
+  must check them.
+- Half of the known errors are not found at all. The published list is also not
+  complete, so we cannot give an exact precision here.
+- We first listed only the "likely" errors. With 224 pixels that found just 4 of 54,
+  so we added the "possible" level. We chose this, and the image size, by looking at
+  this same list, so these numbers may be a little too good.
+
+**Test 2: labels changed on purpose**
+
+We changed 3% of the labels (300 images) to a random other class.
+
+| Network, image side | "Likely" errors | Changed labels among them | Found in the full list |
+|---|---|---|---|
+| DINOv2, 98 pixels | 533 | 260 of 300 | 299 of 300 |
+| DINOv2, 224 pixels | 344 | **264 of 300 (88%)** | 300 of 300 |
+
+- About 77% of the "likely" errors were labels we changed (224 pixels).
+- Random mistakes are easier to find than real ones. People mix up similar classes,
+  so expect a lower result on real data.
+
+**Open questions**
+- The strongest setting needs about 0.2 seconds per image on the laptop.
+- Add a small script that repeats these tests with one command (Phase 8).

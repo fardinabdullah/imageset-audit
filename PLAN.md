@@ -53,11 +53,11 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
       SMC-LUD released vs patient-level split (patients).
 
 ## Phase 4 — Label errors
-- [ ] Explain confident learning simply, then use cleanlab.
-- [ ] Get out-of-sample predicted probabilities with cross-validation (Colab GPU),
+- [x] Explain confident learning simply, then use cleanlab.
+- [x] Get out-of-sample predicted probabilities with cross-validation (ran on the laptop),
       using a small pretrained model or embeddings + logistic regression.
-- [ ] Rank likely label errors; show image grids with given vs suggested label.
-- [ ] Validate against the published CIFAR-10 test-set label errors: how many of
+- [x] Rank likely label errors; show image grids with given vs suggested label.
+- [x] Validate against the published CIFAR-10 test-set label errors: how many of
       the known errors does the tool find in its top results? Report honestly.
 
 ## Phase 5 — The report and the command-line tool
