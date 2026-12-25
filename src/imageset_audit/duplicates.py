@@ -29,6 +29,11 @@ TURN_NAMES = [
 ]
 
 
+def blocks(count: int, size: int = 4096) -> list[slice]:
+    """Divide `count` items into slices of at most `size`, to save memory."""
+    return [slice(start, start + size) for start in range(0, count, size)]
+
+
 def fingerprint(file: str) -> tuple[str, str, np.ndarray] | None:
     """Return the file hash, pixel hash and small grey image, or None if unreadable."""
     try:
@@ -39,7 +44,7 @@ def fingerprint(file: str) -> tuple[str, str, np.ndarray] | None:
             exact = image if image.mode.startswith(("I", "F")) else image.convert("RGB")
             pixels = np.asarray(exact)
             grey = Image.fromarray(_to_8_bit(pixels)).convert("L")
-            thumb = np.asarray(grey.resize((THUMB, THUMB), Image.Resampling.BOX), np.float32)
+            thumb = np.asarray(grey.resize((THUMB, THUMB), Image.Resampling.BOX))
     except Exception:  # the basic checks report unreadable files, with the reason
         return None
     pixel_hash = hashlib.sha256(f"{pixels.shape}{pixels.dtype}".encode() + pixels.tobytes())
@@ -58,7 +63,7 @@ def fingerprint_all(files: list[str], workers: int = 4) -> tuple[pd.DataFrame, n
     """Fingerprint every file. Unreadable files get empty hashes and a zero thumb."""
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(fingerprint, files))
-    empty = ("", "", np.zeros((THUMB, THUMB), np.float32))
+    empty = ("", "", np.zeros((THUMB, THUMB), np.uint8))
     rows = [result or empty for result in results]
     hashes = pd.DataFrame([row[:2] for row in rows], columns=["file_hash", "pixel_hash"])
     return hashes, np.stack([row[2] for row in rows])
@@ -95,14 +100,15 @@ def normalise(vectors: np.ndarray, centre: bool = True) -> np.ndarray:
 
 
 def similar_pairs(
-    left: np.ndarray, right: np.ndarray, minimum: float, chunk: int = 2048
+    left: np.ndarray, right: np.ndarray, minimum: float
 ) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """Yield (i, j, score) for all pairs i < j whose dot product is at least `minimum`.
 
     It compares every image with every other image, in blocks that fit in memory.
     """
-    for start in range(0, len(left), chunk):
-        scores = left[start : start + chunk] @ right[start:].T
+    for part in blocks(len(left), 512):
+        start = part.start
+        scores = left[part] @ right[start:].T
         rows, columns = np.nonzero(scores >= minimum)
         keep = columns > rows
         rows, columns = rows[keep], columns[keep]
@@ -213,8 +219,9 @@ def embedding_candidates(embeddings: np.ndarray, neighbours: int, minimum: float
     vectors = normalise(embeddings - embeddings.mean(axis=0), centre=False)
     count = min(neighbours, len(vectors) - 1)
     parts = []
-    for start in range(0, len(vectors), 1024):
-        scores = vectors[start : start + 1024] @ vectors.T
+    for part in blocks(len(vectors), 512):
+        start = part.start
+        scores = vectors[part] @ vectors.T
         rows = np.arange(len(scores))
         scores[rows, rows + start] = -2  # an image is not its own neighbour
         nearest = np.argpartition(scores, -count, axis=1)[:, -count:]
@@ -227,21 +234,15 @@ def embedding_candidates(embeddings: np.ndarray, neighbours: int, minimum: float
 
 def add_turned(pairs: pd.DataFrame, thumbs: np.ndarray) -> pd.DataFrame:
     """Add a flipped or rotated version of a pair when it fits clearly better."""
-    base = normalise(thumbs)
     left, right = pairs["i"].to_numpy(int), pairs["j"].to_numpy(int)
     scores = np.empty((len(TURNS), len(pairs)), np.float32)
-    for number in range(len(TURNS)):
-        turned = normalise(turn(thumbs, number))
-        for part in _blocks(len(pairs), 4096):
-            scores[number, part] = np.einsum("ij,ij->i", base[left[part]], turned[right[part]])
+    for part in blocks(len(pairs)):
+        base, other = normalise(thumbs[left[part]]), thumbs[right[part]]
+        for number in range(len(TURNS)):
+            scores[number, part] = np.einsum("ij,ij->i", base, normalise(turn(other, number)))
     better = scores.max(axis=0) > scores[0] + TURN_MARGIN
     extra = pairs[better].assign(turn=scores.argmax(axis=0)[better])
     return pd.concat([pairs, extra], ignore_index=True)
-
-
-def _blocks(count: int, size: int) -> list[slice]:
-    """Divide `count` items into slices of at most `size`, to save memory."""
-    return [slice(start, start + size) for start in range(0, count, size)]
 
 
 def compare_pairs(pairs: pd.DataFrame, thumbs: np.ndarray, minimum: float) -> np.ndarray:
@@ -251,8 +252,9 @@ def compare_pairs(pairs: pd.DataFrame, thumbs: np.ndarray, minimum: float) -> np
         turned = turn(thumbs, number)
         positions = same_turn.index.to_numpy()
         left, right = same_turn["i"].to_numpy(int), same_turn["j"].to_numpy(int)
-        for part in _blocks(len(positions), 128):
-            one, other = thumbs[left[part]], turned[right[part]]
+        for part in blocks(len(positions), 128):
+            one = thumbs[left[part]].astype(np.float32)
+            other = turned[right[part]].astype(np.float32)
             scores[positions[part]] = aligned_correlation(one, other, minimum)
     return scores
 
@@ -266,7 +268,8 @@ def near_pairs(
     if the two images also match when one is slid and stretched over the other.
     """
     # Nearly plain images all look the same, so a comparison would mean nothing.
-    usable = np.flatnonzero(thumbs.std(axis=(1, 2)) >= settings["min_contrast"])
+    contrast = [thumbs[part].std(axis=(1, 2)) for part in blocks(len(thumbs))]
+    usable = np.flatnonzero(np.concatenate(contrast) >= settings["min_contrast"])
     columns = ["i", "j", "turn", "source"]
     if len(usable) < 2:
         return pd.DataFrame(columns=[*columns, "score", "change", "kind"])
