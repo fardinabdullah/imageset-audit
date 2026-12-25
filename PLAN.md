@@ -61,11 +61,11 @@ phase: update `PROGRESS.md`, commit, push, and stop until I say OK.
       the known errors does the tool find in its top results? Report honestly.
 
 ## Phase 5 — The report and the command-line tool
-- [ ] One command, e.g. `audit path/to/dataset --out report.html`.
-- [ ] HTML report: summary table, each issue with counts, example images,
+- [x] One command, e.g. `audit path/to/dataset --out report.html`.
+- [x] HTML report: summary table, each issue with counts, example images,
       thresholds used, and clear fix recommendations; looks clean and professional.
-- [ ] Also a machine-readable output (CSV/JSON) listing every flagged file.
-- [ ] Generate sample reports for each Phase 1 dataset into `reports/`.
+- [x] Also a machine-readable output (CSV/JSON) listing every flagged file.
+- [x] Generate sample reports for each Phase 1 dataset into `reports/`.
       Tag `v0.1`.
 
 ## Phase 6 — Why it matters: the effect of leakage

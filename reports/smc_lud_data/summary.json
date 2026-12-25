@@ -1,0 +1,187 @@
+{
+  "title": "SMC-LUD liver ultrasound, as released",
+  "date": "2026-12-25",
+  "version": "0.0.1",
+  "images": 5385,
+  "checks": [
+    {
+      "check": "split_duplicates",
+      "status": "problem",
+      "answer": "111 of 540 'test' images (20.6%) have an exact or near copy in 'train'."
+    },
+    {
+      "check": "group_patient_id",
+      "status": "problem",
+      "answer": "512 of 540 'test' images (94.8%) belong to a patient_id that is also in 'train'. 337 of the 360 patient_id values in 'test' are shared."
+    },
+    {
+      "check": "shortcuts",
+      "status": "problem",
+      "answer": "Guessing the label from format alone is right for 78.4% of images, compared with 50.4% for the largest class (JPEG: 1162 HCC, 2669 Hemangioma; PNG: 1554 HCC, 0 Hemangioma). Guessing the label from size alone is right for 99.0% of images, compared with 50.4% for the largest class (512x512: 2716 HCC, 0 Hemangioma; 735x592: 0 HCC, 1693 Hemangioma; 744x606: 0 HCC, 355 Hemangioma)."
+    },
+    {
+      "check": "ids_patient_id",
+      "status": "review",
+      "answer": "26 matching pairs join 12 pairs of different patient_id values."
+    },
+    {
+      "check": "labels",
+      "status": "review",
+      "answer": "14 of 5,385 labels are likely wrong, and 127 more are possibly wrong. The checking model agrees with 97.4% of all labels (always guessing the largest class: 50.4%). Be careful: file properties give away the label in this dataset, so the checking model may have used them too."
+    },
+    {
+      "check": "duplicates",
+      "status": "review",
+      "answer": "0 exact copies, 866 near-copy pairs and 272 possible pairs."
+    },
+    {
+      "check": "conflicts",
+      "status": "ok",
+      "answer": "No matching images with different labels were found."
+    },
+    {
+      "check": "basic",
+      "status": "ok",
+      "answer": "All files open correctly, and no unusual images or class sizes were found."
+    },
+    {
+      "check": "split_balance",
+      "status": "ok",
+      "answer": "The splits have similar shares of each class."
+    },
+    {
+      "check": "dates",
+      "status": "not_checked",
+      "answer": "No date column was given."
+    }
+  ],
+  "leakage": [
+    {
+      "check": "duplicate_leakage",
+      "status": "problem",
+      "splits": "test / train",
+      "detail": "of 540 'test' images, copies in 'train': 0 exact, 111 exact or near, 138 exact, near or possible; of 3769 'train' images, copies in 'test': 0 exact, 117 exact or near, 159 exact, near or possible"
+    },
+    {
+      "check": "duplicate_leakage",
+      "status": "problem",
+      "splits": "test / val",
+      "detail": "of 540 'test' images, copies in 'val': 0 exact, 35 exact or near, 46 exact, near or possible; of 1076 'val' images, copies in 'test': 0 exact, 35 exact or near, 46 exact, near or possible"
+    },
+    {
+      "check": "duplicate_leakage",
+      "status": "problem",
+      "splits": "train / val",
+      "detail": "of 3769 'train' images, copies in 'val': 0 exact, 241 exact or near, 310 exact, near or possible; of 1076 'val' images, copies in 'train': 0 exact, 236 exact or near, 280 exact, near or possible"
+    },
+    {
+      "check": "duplicate_label_conflict",
+      "status": "ok",
+      "splits": "",
+      "detail": "0 of 1138 duplicate pairs have two different labels"
+    },
+    {
+      "check": "group_leakage:patient_id",
+      "status": "problem",
+      "splits": "test / train",
+      "detail": "337 of 360 'test' groups are shared (512 of 540 images); 337 of 954 'train' groups are shared (1998 of 3769 images)"
+    },
+    {
+      "check": "group_leakage:patient_id",
+      "status": "problem",
+      "splits": "test / val",
+      "detail": "223 of 360 'test' groups are shared (384 of 540 images); 223 of 558 'val' groups are shared (564 of 1076 images)"
+    },
+    {
+      "check": "group_leakage:patient_id",
+      "status": "problem",
+      "splits": "train / val",
+      "detail": "515 of 954 'train' groups are shared (2635 of 3769 images); 515 of 558 'val' groups are shared (1021 of 1076 images)"
+    },
+    {
+      "check": "group_id_conflict:patient_id",
+      "status": "problem",
+      "splits": "",
+      "detail": "26 of 1138 duplicate pairs join 12 pairs of different IDs: HCC_1361 = HCC_1362, HCC_1700 = HCC_1701, HCC_1788 = HCC_994, HCC_1871 = HCC_1874, HCC_1914 = HCC_967, HCC_360 = HCC_380, Hem_119 = Hem_439, Hem_123 = Hem_359, Hem_359 = Hem_390, Hem_391 = Hem_499"
+    },
+    {
+      "check": "time_leakage",
+      "status": "not_checked",
+      "splits": "",
+      "detail": "no date column was given"
+    },
+    {
+      "check": "class_share_shift",
+      "status": "ok",
+      "splits": "test / train",
+      "detail": "largest gap: class 'HCC' is 50.4% of 'test' and 50.4% of 'train'"
+    },
+    {
+      "check": "class_share_shift",
+      "status": "ok",
+      "splits": "test / val",
+      "detail": "largest gap: class 'HCC' is 50.4% of 'test' and 50.5% of 'val'"
+    },
+    {
+      "check": "class_share_shift",
+      "status": "ok",
+      "splits": "train / val",
+      "detail": "largest gap: class 'HCC' is 50.4% of 'train' and 50.5% of 'val'"
+    }
+  ],
+  "settings": {
+    "checks": {
+      "blank_share": 0.99,
+      "blank_tolerance": 5,
+      "min_side": 32,
+      "max_side": 8000,
+      "max_aspect_ratio": 4.0,
+      "max_imbalance_ratio": 3.0,
+      "min_class_images": 20,
+      "rare_share": 0.05,
+      "shortcut_gain": 0.1
+    },
+    "leakage": {
+      "duplicates": {
+        "hash_size": 16,
+        "max_hash_distance": 60,
+        "neighbours": 5,
+        "min_similarity": 0.6,
+        "min_correlation": 0.9,
+        "strong_correlation": 0.94,
+        "min_contrast": 3.0,
+        "check_turns": true
+      },
+      "group_columns": [
+        "patient_id"
+      ],
+      "group_patterns": {},
+      "time_column": null,
+      "train_split": "train",
+      "max_class_share_gap": 0.1,
+      "suggested_split": {
+        "seed": 42,
+        "ratios": {
+          "train": 0.7,
+          "val": 0.2,
+          "test": 0.1
+        }
+      }
+    },
+    "label_errors": {
+      "folds": 5,
+      "seed": 42,
+      "min_class_images": 20,
+      "min_accuracy": 0.85,
+      "model": "dinov2",
+      "image_side": 224
+    },
+    "report": {
+      "title": "SMC-LUD liver ultrasound, as released",
+      "description": "Ultrasound images of two kinds of liver tumour: hepatocellular carcinoma (HCC) and hemangioma. We checked the full version with the split published by its authors.",
+      "credit": "Tak et al. (2026), SMC-LUD, Scientific Data, doi:10.1038/s41597-026-07023-7.",
+      "licence": "CC BY 4.0",
+      "notes": "The example images were made smaller for this report. They are shown to explain data quality only, not for any medical use."
+    }
+  }
+}

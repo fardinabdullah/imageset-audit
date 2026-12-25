@@ -9,6 +9,7 @@ from imageset_audit.leakage import (
     add_group_from_path,
     check_leakage,
     class_share_shift,
+    conflict_status,
     duplicate_leakage,
     group_leakage,
     id_conflict_answer,
@@ -118,5 +119,14 @@ def test_all_checks_without_splits_or_ids() -> None:
     """With only images and labels, the split checks say 'not_checked', not 'ok'."""
     data = table("a a", "x y").assign(split="")
     result = check_leakage(data, pairs((0, 1, "near")), SETTINGS).set_index("check")["status"]
-    assert result["duplicate_label_conflict"] == "problem"
+    assert result["duplicate_label_conflict"] == "review"
     assert set(result.drop("duplicate_label_conflict")) == {"not_checked"}
+
+
+def test_only_identical_images_prove_a_wrong_label() -> None:
+    """Similar images with different labels are for review; they may just look alike."""
+    data = pd.DataFrame({"label": ["cat", "dog"]})
+    assert conflict_status(data, pairs((0, 1, "same_pixels"))) == "problem"
+    assert conflict_status(data, pairs((0, 1, "near"))) == "review"
+    assert conflict_status(data, pairs()) == "ok"
+    assert conflict_status(pd.DataFrame({"label": ["", ""]}), pairs()) == "not_checked"

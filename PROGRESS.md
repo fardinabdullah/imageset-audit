@@ -132,7 +132,8 @@ One short entry per phase: date, what was done, key results, open questions.
   matches that are used to check it. Copies the tool misses would not be seen.
 
 **Open questions**
-- CIFAR-10 has 18 duplicate pairs with two different labels: a clue for Phase 4.
+- CIFAR-10 has 18 duplicate pairs with two different labels. (Checked in Phase 5: the
+  ones we looked at are different things that only look alike.)
 - Searching 60,000 images took 9 to 18 minutes on a busy laptop.
 
 ## Phase 4 — Label errors (2026-12-25)
@@ -183,3 +184,39 @@ We changed 3% of the labels (300 images) to a random other class.
 **Open questions**
 - The strongest setting needs about 0.2 seconds per image on the laptop.
 - Add a small script that repeats these tests with one command (Phase 8).
+
+## Phase 5 — The report and the command-line tool (2026-12-25)
+
+**Done**
+- One command: `audit path/to/dataset --out report.html`. Options: `--group`,
+  `--fast`, `--cache`, `--settings` and `--title`.
+- An HTML report in one file: a summary table, then each check with its answer, why
+  it matters, how to fix it, example images and the limits used.
+- Data files next to it: `flagged_files.csv`, `duplicates.csv`, `label_errors.csv`,
+  `suggested_split.csv` and `summary.json`.
+- Sample reports from real runs: `reports/smc_lud.html` and `reports/cifar10.html`.
+
+**Key results**
+
+| Check | SMC-LUD, as released | CIFAR-10 |
+|---|---|---|
+| Test images with an exact or near copy in train | 111 of 540 | 443 of 10,000 |
+| Test images of a patient who is also in train | 512 of 540 | no IDs given |
+| Label guessed from image size alone | 99.0% right (50.4% by chance) | no strong link |
+| "Likely" label errors | 14 of 5,385 | 1,131 of 60,000 |
+
+- SMC-LUD: the label check is less useful here, because the image size gives away
+  the class. A doctor would have to judge the suggestions.
+
+**A mistake we found and fixed**
+- The first CIFAR-10 report called 18 pairs "copies with different labels" and a clear
+  problem. The example images showed different things, such as a truck and a ship with
+  a similar light and dark pattern. Now only identical images count as a problem, and
+  similar ones are "please review".
+- We also looked at 89 "near" pairs that the neural network finds less similar (56 from
+  CIFAR-10, 33 from SMC-LUD). They looked like real copies, or frames of the same scan.
+  This was a quick look by the AI assistant, not a measurement.
+
+**Open questions**
+- Many of the 1,131 "likely" label errors in CIFAR-10 are probably mistakes of the
+  checking model. The report says so, but the number looks alarming on its own.

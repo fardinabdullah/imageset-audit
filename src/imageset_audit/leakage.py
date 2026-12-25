@@ -220,12 +220,25 @@ def suggest_split(
     return groups.map(split_groups(labels, sizes, settings["ratios"], settings["seed"]))
 
 
+def conflict_status(table: pd.DataFrame, conflicts: pd.DataFrame) -> str:
+    """Judge pairs with two different labels.
+
+    Only identical images prove a wrong label. For near copies, two different
+    labels can also mean that the images are not copies, but only look alike.
+    """
+    if (table["label"] == "").all():
+        return "not_checked"
+    if conflicts["kind"].isin(EXACT).any():
+        return "problem"
+    return "review" if len(conflicts) else "ok"
+
+
 def check_leakage(table: pd.DataFrame, pairs: pd.DataFrame, settings: dict) -> pd.DataFrame:
     """Run every leakage check named in the settings."""
     answers = duplicate_leakage(table, pairs)
-    conflicts = len(label_conflicts(table, pairs))
-    detail = f"{conflicts} of {len(pairs)} duplicate pairs have two different labels"
-    answers.append(answer("duplicate_label_conflict", "problem" if conflicts else "ok", detail))
+    conflicts = label_conflicts(table, pairs)
+    detail = f"{len(conflicts)} of {len(pairs)} duplicate pairs have two different labels"
+    answers.append(answer("duplicate_label_conflict", conflict_status(table, conflicts), detail))
     if not settings["group_columns"]:
         detail = "no group column (such as patient, video or location) was given"
         answers.append(answer("group_leakage", "not_checked", detail))

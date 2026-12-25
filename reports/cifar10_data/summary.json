@@ -1,0 +1,137 @@
+{
+  "title": "CIFAR-10",
+  "date": "2026-12-25",
+  "version": "0.0.1",
+  "images": 60000,
+  "checks": [
+    {
+      "check": "split_duplicates",
+      "status": "problem",
+      "answer": "443 of 10,000 'test' images (4.4%) have an exact or near copy in 'train'."
+    },
+    {
+      "check": "conflicts",
+      "status": "review",
+      "answer": "0 pairs of identical images and 18 pairs of similar images have two different labels."
+    },
+    {
+      "check": "labels",
+      "status": "review",
+      "answer": "1,131 of 60,000 labels are likely wrong, and 3,817 more are possibly wrong. The checking model agrees with 91.8% of all labels (always guessing the largest class: 10.0%)."
+    },
+    {
+      "check": "duplicates",
+      "status": "review",
+      "answer": "0 exact copies, 2,424 near-copy pairs and 1,265 possible pairs."
+    },
+    {
+      "check": "shortcuts",
+      "status": "ok",
+      "answer": "No strong link was found."
+    },
+    {
+      "check": "basic",
+      "status": "ok",
+      "answer": "All files open correctly, and no unusual images or class sizes were found."
+    },
+    {
+      "check": "split_balance",
+      "status": "ok",
+      "answer": "The splits have similar shares of each class."
+    },
+    {
+      "check": "groups",
+      "status": "not_checked",
+      "answer": "No group IDs were given. If several images can show the same person, object, video or place, please send the IDs, because images alone cannot show this."
+    },
+    {
+      "check": "dates",
+      "status": "not_checked",
+      "answer": "No date column was given."
+    }
+  ],
+  "leakage": [
+    {
+      "check": "duplicate_leakage",
+      "status": "problem",
+      "splits": "test / train",
+      "detail": "of 10000 'test' images, copies in 'train': 0 exact, 443 exact or near, 641 exact, near or possible; of 50000 'train' images, copies in 'test': 0 exact, 600 exact or near, 900 exact, near or possible"
+    },
+    {
+      "check": "duplicate_label_conflict",
+      "status": "review",
+      "splits": "",
+      "detail": "18 of 3689 duplicate pairs have two different labels"
+    },
+    {
+      "check": "group_leakage",
+      "status": "not_checked",
+      "splits": "",
+      "detail": "no group column (such as patient, video or location) was given"
+    },
+    {
+      "check": "time_leakage",
+      "status": "not_checked",
+      "splits": "",
+      "detail": "no date column was given"
+    },
+    {
+      "check": "class_share_shift",
+      "status": "ok",
+      "splits": "test / train",
+      "detail": "largest gap: class 'airplane' is 10.0% of 'test' and 10.0% of 'train'"
+    }
+  ],
+  "settings": {
+    "checks": {
+      "blank_share": 0.99,
+      "blank_tolerance": 5,
+      "min_side": 32,
+      "max_side": 8000,
+      "max_aspect_ratio": 4.0,
+      "max_imbalance_ratio": 3.0,
+      "min_class_images": 20,
+      "rare_share": 0.05,
+      "shortcut_gain": 0.1
+    },
+    "leakage": {
+      "duplicates": {
+        "hash_size": 16,
+        "max_hash_distance": 60,
+        "neighbours": 5,
+        "min_similarity": 0.6,
+        "min_correlation": 0.9,
+        "strong_correlation": 0.94,
+        "min_contrast": 3.0,
+        "check_turns": true
+      },
+      "group_columns": [],
+      "group_patterns": {},
+      "time_column": null,
+      "train_split": "train",
+      "max_class_share_gap": 0.1,
+      "suggested_split": {
+        "seed": 42,
+        "ratios": {
+          "train": 0.7,
+          "val": 0.2,
+          "test": 0.1
+        }
+      }
+    },
+    "label_errors": {
+      "folds": 5,
+      "seed": 42,
+      "min_class_images": 20,
+      "min_accuracy": 0.85,
+      "model": "dinov2",
+      "image_side": 98
+    },
+    "report": {
+      "title": "CIFAR-10",
+      "description": "60,000 small colour images of 10 classes, with the official split. It is one of the most used datasets in machine learning, and known to be quite clean.",
+      "credit": "Krizhevsky (2009), Learning Multiple Layers of Features from Tiny Images, www.cs.toronto.edu/~kriz/cifar.html.",
+      "notes": "Only a few example images are shown, to explain the findings."
+    }
+  }
+}

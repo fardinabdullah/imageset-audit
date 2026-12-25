@@ -19,6 +19,7 @@ from imageset_audit import __version__
 from imageset_audit.audit import Audit
 from imageset_audit.leakage import (
     EXACT,
+    conflict_status,
     group_id_conflicts,
     label_conflicts,
     linked_images,
@@ -388,18 +389,27 @@ class ReportBuilder:
     def conflicting_copies(self) -> Section:
         """Copies of one image that have different labels."""
         found = label_conflicts(self.images, self.audit.pairs)
-        sure = found[found["kind"].isin((*EXACT, "near"))]
+        exact = int(found["kind"].isin(EXACT).sum())
+        status = conflict_status(self.images, found)
         return Section(
             "conflicts",
-            "Copies of an image with different labels",
-            "problem" if len(sure) else "review" if len(found) else "ok",
-            f"{len(found):,} matching pairs have two different labels."
-            if len(found)
-            else "No matching pairs with different labels were found.",
-            why="If two images are the same, at least one of two different labels is wrong.",
-            fix="Look at each pair, and correct the wrong label.",
-            method="Uses the matches of the duplicate search. Weak matches can also be two "
-            "different but similar scenes.",
+            "Same or similar images with different labels",
+            status,
+            {
+                "not_checked": "The dataset has no labels.",
+                "ok": "No matching images with different labels were found.",
+            }.get(
+                status,
+                f"{exact:,} pairs of identical images and {len(found) - exact:,} pairs of similar "
+                "images have two different labels.",
+            ),
+            why="If two images are identical, at least one of the two labels is wrong. If they are "
+            "only similar, either a label is wrong, or they show two different things that look "
+            "alike.",
+            fix="Look at each pair. Correct the label if one is wrong, and ignore the pair if the "
+            "images show different things.",
+            method="Uses the matches of the duplicate search. Only identical images count as a "
+            "clear problem.",
             pairs=self._pair_cards(found),
         )
 
@@ -612,7 +622,7 @@ def write_report(audit: Audit, out: Path, dataset_name: str) -> list[Section]:
         is_figure=is_figure,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8", newline="\n")
+    out.write_text(html.rstrip() + "\n", encoding="utf-8", newline="\n")
     _write_data(audit, sections, info, out.with_name(out.stem + "_data"))
     return sections
 
@@ -637,4 +647,4 @@ def _write_data(audit: Audit, sections: list[Section], info: dict, folder: Path)
         "settings": audit.settings,
     }
     text = json.dumps(summary, indent=2, ensure_ascii=False, default=str)
-    (folder / "summary.json").write_text(text, encoding="utf-8")
+    (folder / "summary.json").write_text(text + "\n", encoding="utf-8", newline="\n")
