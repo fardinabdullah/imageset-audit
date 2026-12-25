@@ -1,0 +1,9 @@
+# Settings for the label check.
+folds: 5
+seed: 42
+# Classes with fewer images cannot be judged fairly.
+min_class_images: 20
+# The network that describes the images, and the image side it gets, in pixels.
+# The side must be a multiple of 14 for dinov2.
+model: dinov2
+image_side: 98

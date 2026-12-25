@@ -14,8 +14,10 @@ authors = [{ name = "Fardin Abdullah" }]
 dependencies = ["numpy>=2.0", "pandas>=2.2", "pillow>=11.0", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
-# Needed only for embeddings and label checks (large downloads).
-ml = ["torch>=2.6", "torchvision>=0.21"]
+# For the label check.
+labels = ["cleanlab>=2.7", "scikit-learn>=1.5,<1.14"]
+# For image embeddings (large downloads).
+embeddings = ["timm>=1.0", "torch>=2.6", "torchvision>=0.21"]
 dev = ["nbstripout>=0.8", "pre-commit>=4.0", "pytest>=8.0", "ruff==0.17.8"]
 
 [tool.setuptools.packages.find]
@@ -33,3 +35,5 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# scikit-learn renames this setting in a later version; 1.13 and older accept it.
+filterwarnings = ["ignore:'C' was deprecated:FutureWarning"]
