@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date
@@ -138,6 +139,11 @@ def percent(part: float, whole: float) -> str:
     return f"{part / whole:.1%}" if whole else "-"
 
 
+def is_figure(value: object) -> bool:
+    """Say if a table value is a number or a percentage, so it is lined up on the right."""
+    return isinstance(value, int | float) or bool(re.fullmatch(r"[\d.]+%", str(value)))
+
+
 class ReportBuilder:
     """Turn the results of an audit into report sections."""
 
@@ -173,6 +179,13 @@ class ReportBuilder:
     def _leakage(self, prefix: str) -> pd.DataFrame:
         return self.audit.leakage[self.audit.leakage["check"].str.startswith(prefix)]
 
+    def _pair_order(self, images_in: str, copy_in: str) -> int:
+        """Put the pairs that matter most first: test images that the model has seen."""
+        train = self.audit.settings["leakage"]["train_split"]
+        if copy_in == train:
+            return 0 if "test" in images_in.lower() else 1
+        return 3 if images_in == train else 2
+
     def _group_columns(self) -> list[str]:
         columns = self.audit.settings["leakage"]["group_columns"]
         return [c for c in columns if c in self.images and (self.images[c] != "").any()]
@@ -206,13 +219,13 @@ class ReportBuilder:
             sure = int(linked_images(images, pairs[pairs["kind"] != "possible"], a, b).sum())
             both = int(linked_images(images, pairs, a, b).sum())
             rows.append((a, b, total, sure, percent(sure, total), both - sure))
-        rows.sort(key=lambda row: -row[3] / max(row[2], 1))
+        rows.sort(key=lambda row: (self._pair_order(row[0], row[1]), -row[3] / max(row[2], 1)))
         head = ["Images in", "Copy found in", "Images", "Exact or near copies", "Share", "Possible"]
         section.tables = [{"head": head, "rows": rows[:MAX_TABLE_ROWS]}]
-        top = rows[0]
+        top = next((row for row in rows if row[3]), rows[0])  # the most important overlap
         section.answer = (
             f"{top[3]:,} of {top[2]:,} '{top[0]}' images ({top[4]}) have an exact or near copy in "
-            f"'{top[1]}'. This is the largest overlap between two splits."
+            f"'{top[1]}'."
             if top[3]
             else "No exact or near copies were found in different splits."
         )
@@ -249,7 +262,7 @@ class ReportBuilder:
                 hit = int((inside & images[column].isin(shared)).sum())
                 total = int(inside.sum())
                 rows.append((a, b, len(groups[a]), len(shared), total, hit, percent(hit, total)))
-            rows.sort(key=lambda row: -row[5] / max(row[4], 1))
+            rows.sort(key=lambda row: (self._pair_order(row[0], row[1]), -row[5] / max(row[4], 1)))
             status = worst(answers["status"])
             section = Section(
                 f"group_{column}",
@@ -270,11 +283,13 @@ class ReportBuilder:
                 head = ["Images in", "Shared with", "Groups", "Shared groups", "Images"]
                 head += ["Images of shared groups", "Share"]
                 section.tables = [{"head": head, "rows": rows[:MAX_TABLE_ROWS]}]
-            if rows and rows[0][3]:
-                a, b, count, shared, total, hit, share = rows[0]
+            overlap = next((row for row in rows if row[3]), None)  # the most important one
+            if overlap:
+                a, b, count, shared, total, hit, share = overlap
                 section.answer = (
                     f"{hit:,} of {total:,} '{a}' images ({share}) belong to a {column} that is "
-                    f"also in '{b}'. {shared:,} of {count:,} groups in '{a}' are shared."
+                    f"also in '{b}'. {shared:,} of the {count:,} {column} values in '{a}' are "
+                    "shared."
                 )
             else:
                 section.answer = answers["detail"].iloc[0] if missing else "No group is shared."
@@ -512,6 +527,7 @@ class ReportBuilder:
         splits = self.images["split"].replace("", "all images")
         counts = pd.crosstab(self.images["label"].replace("", "(no label)"), splits)
         counts = counts.loc[counts.sum(axis=1).sort_values(ascending=False).index]
+        counts = counts[counts.sum().sort_values(ascending=False).index]  # train first
         shown = counts.head(30)
         rows = [
             {
@@ -584,6 +600,7 @@ def write_report(audit: Audit, out: Path, dataset_name: str) -> list[Section]:
         chart=builder.class_chart(),
         today=date.today().isoformat(),
         version=__version__,
+        is_figure=is_figure,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8", newline="\n")

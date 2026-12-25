@@ -46,7 +46,7 @@ table { border-collapse: collapse; width: 100%; font-size: .925rem; }
 th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0;
   border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; }
-td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+td.number, th.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .check { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
   padding: 24px; margin: 0 0 20px; }
 .check header { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
@@ -135,8 +135,8 @@ tool can prove that a dataset is perfect.</p>
 {% endif %}
 {% for table in section.tables %}
 <div class="scroll"><table>
-<thead><tr>{% for cell in table.head %}<th{% if table.rows and table.rows[0][loop.index0] is number %} class="number"{% endif %}>{{ cell }}</th>{% endfor %}</tr></thead>
-<tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td{% if cell is number %} class="number"{% endif %}>{{ "{:,}".format(cell) if cell is number else cell }}</td>{% endfor %}</tr>
+<thead><tr>{% for cell in table.head %}<th{% if table.rows and is_figure(table.rows[0][loop.index0]) %} class="number"{% endif %}>{{ cell }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td{% if is_figure(cell) %} class="number"{% endif %}>{{ "{:,}".format(cell) if cell is number else cell }}</td>{% endfor %}</tr>
 {% endfor %}</tbody></table></div>
 {% endfor %}
 {% if section.pairs or section.singles %}
@@ -149,7 +149,7 @@ tool can prove that a dataset is perfect.</p>
 <figure><div class="two">
 {% for picture in card.pictures %}
 <div><div class="frame">{% if picture.src %}<img src="{{ picture.src }}" alt="{{ picture.facts }}"{% if picture.tiny %} class="tiny"{% endif %}>{% endif %}</div>
-<div class="caption" title="{{ picture.name }}">{{ picture.facts or picture.name }}</div></div>
+<div class="caption">{{ picture.facts }}{% if picture.facts %}<br>{% endif %}<span class="muted">{{ picture.name }}</span></div></div>
 {% endfor %}
 </div><figcaption class="muted">{{ card.text }}</figcaption></figure>
 {% endfor %}
@@ -159,7 +159,7 @@ tool can prove that a dataset is perfect.</p>
 <div class="cards singles">
 {% for picture in section.singles %}
 <figure><div class="frame">{% if picture.src %}<img src="{{ picture.src }}" alt="{{ picture.facts }}"{% if picture.tiny %} class="tiny"{% endif %}>{% endif %}</div>
-<figcaption title="{{ picture.name }}">{{ picture.facts or picture.name }}{% if picture.extra %}<br><strong>{{ picture.extra }}</strong>{% endif %}</figcaption></figure>
+<figcaption>{{ picture.facts }}{% if picture.extra %}<br><strong>{{ picture.extra }}</strong>{% endif %}<br><span class="muted">{{ picture.name }}</span></figcaption></figure>
 {% endfor %}
 </div>
 {% endif %}

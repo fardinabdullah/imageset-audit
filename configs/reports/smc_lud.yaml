@@ -1,0 +1,13 @@
+# Settings for the sample report on SMC-LUD, as its authors released it.
+leakage:
+  group_columns: [patient_id]
+report:
+  title: SMC-LUD liver ultrasound, as released
+  description: >-
+    Ultrasound images of two kinds of liver tumour: hepatocellular carcinoma (HCC) and
+    hemangioma. We checked the full version with the split published by its authors.
+  credit: Tak et al. (2026), SMC-LUD, Scientific Data, doi:10.1038/s41597-026-07023-7.
+  licence: CC BY 4.0
+  notes: >-
+    The example images were made smaller for this report. They are shown to explain data
+    quality only, not for any medical use.

@@ -55,6 +55,8 @@ def test_audit_command_writes_report_and_data(dataset: Path, tmp_path: Path, cap
     status = {check["check"]: check["status"] for check in summary["checks"]}
     assert status["split_duplicates"] == "problem"
     assert status["group_patient"] == "problem"
+    answers = {check["check"]: check["answer"] for check in summary["checks"]}
+    assert answers["split_duplicates"].startswith("1 of 43 'test' images")
     assert status["basic"] == "problem"
     assert status["labels"] == "not_checked"
     assert status["shortcuts"] == "ok"
