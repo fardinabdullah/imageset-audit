@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ info.title }}: dataset quality report</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f7f8; --surface: #ffffff; --ink: #191919; --muted: #5c6166; --line: #dfe2e5;
+  --bar: #257de0; --track: #eef1f4;
+  --problem: #dc3c3d; --review: #fbb315; --ok: #0aac23; --not_checked: #8a9096;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111213; --surface: #191919; --ink: #efefef; --muted: #a3a7ab; --line: #34373a;
+    --bar: #338ced; --track: #26292c;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 48px 0 16px; }
+h3 { font-size: 1.15rem; line-height: 1.35; margin: 0; }
+h4 { font-size: .95rem; margin: 20px 0 4px; }
+p { margin: 0 0 12px; max-width: 72ch; }
+a { color: inherit; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px 32px; margin: 24px 0 0; padding: 20px 0; border: solid var(--line); border-width: 1px 0; }
+.facts dt { color: var(--muted); font-size: .875rem; }
+.facts dd { margin: 0; font-weight: 600; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+.mark { width: 20px; height: 20px; flex: none; border-radius: 50%; display: inline-grid;
+  place-items: center; font-size: 13px; line-height: 1; font-weight: 700; color: #fff; }
+.mark.problem { background: var(--problem); } .mark.problem::before { content: "!"; }
+.mark.review { background: var(--review); color: #191919; } .mark.review::before { content: "?"; }
+.mark.ok { background: var(--ok); } .mark.ok::before { content: "\2713"; }
+.mark.not_checked { background: var(--not_checked); } .mark.not_checked::before { content: "\2013"; }
+.scroll { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .925rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+.check { background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 24px; margin: 0 0 20px; }
+.check header { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
+  margin-bottom: 12px; }
+.answer { font-size: 1.05rem; }
+.cards { display: grid; gap: 20px; margin: 12px 0; }
+.cards.pairs { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.cards.singles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+figure { margin: 0; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.frame { aspect-ratio: 1; background: var(--track); display: grid; place-items: center;
+  overflow: hidden; border-radius: 4px; }
+.frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.frame img.tiny { image-rendering: pixelated; }
+figcaption, .caption { font-size: .8125rem; line-height: 1.4; margin-top: 4px; overflow-wrap: anywhere; }
+.bars td { padding: 6px 24px 6px 0; vertical-align: middle; }
+.bar { display: grid; grid-template-columns: 1fr 4.5em; gap: 8px; align-items: center; min-width: 140px; }
+.track { height: 12px; }
+.fill { height: 12px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 1px; }
+.bar span { font-variant-numeric: tabular-nums; text-align: right; }
+details { margin-top: 12px; } summary { cursor: pointer; font-weight: 600; font-size: .95rem; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); }
+@media print { body { background: #fff; } .check { break-inside: avoid-page; border-color: #ccc; } }
+</style>
+</head>
+<body>
+<main>
+<h1>{{ info.title }}</h1>
+<p class="muted">Dataset quality report, {{ today }}</p>
+{% if info.description %}<p>{{ info.description }}</p>{% endif %}
+<dl class="facts">
+{% for name, value in facts.items() %}
+  <div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+{% endfor %}
+</dl>
+
+<h2>Summary</h2>
+<p>
+{% if counts.problem %}
+We found <strong>{{ counts.problem }} problem{{ "s" if counts.problem > 1 }}</strong> to fix before
+training a model{% if counts.review %}, and {{ counts.review }} point{{ "s" if counts.review > 1 }}
+that a person should review{% endif %}.
+{% elif counts.review %}
+We found no clear problems, but {{ counts.review }} point{{ "s" if counts.review > 1 }} that a person
+should review.
+{% else %}
+We found no problems with the checks below.
+{% endif %}
+</p>
+<div class="scroll"><table>
+<thead><tr><th>Result</th><th>Check</th><th>What we found</th></tr></thead>
+<tbody>
+{% for section in sections %}
+<tr><td><span class="status"><span class="mark {{ section.status }}" aria-hidden="true"></span>{{ section.status_name }}</span></td>
+<td><a href="#{{ section.key }}">{{ section.title }}</a></td><td>{{ section.answer }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="muted small">"No problem found" means that these methods found nothing at these limits. No
+tool can prove that a dataset is perfect.</p>
+
+{% if chart %}
+<h2>Images per class</h2>
+<div class="scroll"><table class="bars">
+<thead><tr><th>Class</th>{% for split in chart.splits %}<th>{{ split }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in chart.rows %}
+<tr><td>{{ row.label }}</td>
+{% for cell in row.cells %}
+<td><div class="bar"><div class="track"><div class="fill" style="width:{{ '%.1f' % cell.width }}%"></div></div><span>{{ "{:,}".format(cell.count) }}</span></div></td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+<p class="muted small">Bars in each column are drawn to that column's largest class.
+{% if chart.hidden %}{{ chart.hidden }} smaller classes are not shown.{% endif %}</p>
+{% endif %}
+
+<h2>Details</h2>
+{% for section in sections %}
+<section class="check" id="{{ section.key }}">
+<header><h3>{{ section.title }}</h3>
+<span class="status"><span class="mark {{ section.status }}" aria-hidden="true"></span>{{ section.status_name }}</span></header>
+<p class="answer">{{ section.answer }}</p>
+{% if section.status in ("problem", "review") %}
+{% if section.why %}<h4>Why it matters</h4><p>{{ section.why }}</p>{% endif %}
+{% if section.fix %}<h4>How to fix it</h4><p>{{ section.fix }}</p>{% endif %}
+{% endif %}
+{% for table in section.tables %}
+<div class="scroll"><table>
+<thead><tr>{% for cell in table.head %}<th{% if table.rows and table.rows[0][loop.index0] is number %} class="number"{% endif %}>{{ cell }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td{% if cell is number %} class="number"{% endif %}>{{ "{:,}".format(cell) if cell is number else cell }}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% endfor %}
+{% if section.pairs or section.singles %}
+<h4>Examples</h4>
+{% if section.evidence_note %}<p class="muted small">{{ section.evidence_note }}</p>{% endif %}
+{% endif %}
+{% if section.pairs %}
+<div class="cards pairs">
+{% for card in section.pairs %}
+<figure><div class="two">
+{% for picture in card.pictures %}
+<div><div class="frame">{% if picture.src %}<img src="{{ picture.src }}" alt="{{ picture.facts }}"{% if picture.tiny %} class="tiny"{% endif %}>{% endif %}</div>
+<div class="caption" title="{{ picture.name }}">{{ picture.facts or picture.name }}</div></div>
+{% endfor %}
+</div><figcaption class="muted">{{ card.text }}</figcaption></figure>
+{% endfor %}
+</div>
+{% endif %}
+{% if section.singles %}
+<div class="cards singles">
+{% for picture in section.singles %}
+<figure><div class="frame">{% if picture.src %}<img src="{{ picture.src }}" alt="{{ picture.facts }}"{% if picture.tiny %} class="tiny"{% endif %}>{% endif %}</div>
+<figcaption title="{{ picture.name }}">{{ picture.facts or picture.name }}{% if picture.extra %}<br><strong>{{ picture.extra }}</strong>{% endif %}</figcaption></figure>
+{% endfor %}
+</div>
+{% endif %}
+{% if section.method %}<details><summary>How we checked</summary><p class="small">{{ section.method }}</p></details>{% endif %}
+</section>
+{% endfor %}
+
+<footer class="small muted">
+{% if info.notes %}<p>{{ info.notes }}</p>{% endif %}
+{% if info.credit %}<p>Dataset: {{ info.credit }}{% if info.licence %} Licence: {{ info.licence }}.{% endif %}</p>{% endif %}
+<p>Made with imageset-audit {{ version }}. All numbers come from a real run on the dataset. The full
+lists of files are in the data folder next to this report.</p>
+</footer>
+</main>
+</body>
+</html>

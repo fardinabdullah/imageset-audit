@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Fardin Abdullah" }]
-dependencies = ["numpy>=2.0", "pandas>=2.2", "pillow>=11.0", "pyyaml>=6.0"]
+dependencies = ["jinja2>=3.1", "numpy>=2.0", "pandas>=2.2", "pillow>=11.0", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
 # For the label check.
@@ -19,6 +19,12 @@ labels = ["cleanlab>=2.7", "scikit-learn>=1.5,<1.14"]
 # For image embeddings (large downloads).
 embeddings = ["timm>=1.0", "torch>=2.6", "torchvision>=0.21"]
 dev = ["nbstripout>=0.8", "pre-commit>=4.0", "pytest>=8.0", "ruff==0.17.8"]
+
+[project.scripts]
+audit = "imageset_audit.cli:main"
+
+[tool.setuptools.package-data]
+imageset_audit = ["templates/*.html"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

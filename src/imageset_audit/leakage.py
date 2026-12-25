@@ -191,6 +191,21 @@ def class_share_shift(table: pd.DataFrame, maximum: float) -> list[Answer]:
     return answers
 
 
+def related_groups(
+    table: pd.DataFrame, pairs: pd.DataFrame, group_columns: list[str]
+) -> np.ndarray:
+    """Give the same number to images linked by a duplicate pair or by a shared ID."""
+    links = [pairs[["i", "j"]]]
+    known = table.reset_index(drop=True)
+    for column in group_columns:
+        if column in table.columns:
+            with_id = known[known[column] != ""]
+            for same in with_id.groupby(column).indices.values():
+                positions = with_id.index[same]
+                links.append(pd.DataFrame({"i": positions[0], "j": positions[1:]}))
+    return duplicate_groups(pd.concat(links), len(table))
+
+
 def suggest_split(
     table: pd.DataFrame, pairs: pd.DataFrame, group_columns: list[str], settings: dict
 ) -> pd.Series:
@@ -199,17 +214,7 @@ def suggest_split(
     Images linked by a duplicate pair, or by the same ID in any group column,
     always go to the same split.
     """
-    links = [pairs[["i", "j"]]]
-    for column in group_columns:
-        if column in table.columns:
-            known = table.reset_index(drop=True)
-            known = known[known[column] != ""]
-            for same in known.groupby(column).indices.values():
-                positions = known.index[same]
-                links.append(pd.DataFrame({"i": positions[0], "j": positions[1:]}))
-    groups = pd.Series(duplicate_groups(pd.concat(links), len(table)), index=table.index).astype(
-        str
-    )
+    groups = pd.Series(related_groups(table, pairs, group_columns), index=table.index).astype(str)
     labels = table["label"].groupby(groups).agg(lambda part: part.mode()[0]).to_dict()
     sizes = groups.value_counts().to_dict()
     return groups.map(split_groups(labels, sizes, settings["ratios"], settings["seed"]))
