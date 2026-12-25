@@ -1,6 +1,7 @@
 # Split scenarios: how data can leak
 
-**Status:** this is the design for Phase 3. Nothing in this file is built yet.
+**Status:** built in Phase 3, except where a row says otherwise. See
+`src/imageset_audit/duplicates.py` and `leakage.py`.
 
 **Leakage** means the test set contains information the model already saw in
 training. The test score then looks better than it should.
@@ -40,6 +41,9 @@ a pattern in the file path. One general "group" check covers all of these:
 - **Not every overlap is an error.** The same hospital in train and test is normal,
   unless the authors claim to test on new hospitals. The user says which groups
   must stay separate; the others are reported as information only.
+- **Wrong IDs:** the same image can appear under two patient IDs. Then a split by
+  ID still leaks. The tool reports duplicate pairs with different IDs, and its
+  suggested split keeps both IDs together.
 - **Time:** if the model must predict the future, test images should be newer than
   training images. This needs a date for each image.
 
@@ -66,8 +70,9 @@ a pattern in the file path. One general "group" check covers all of these:
 ## What the tool must never claim
 
 No tool can prove that a dataset has no leakage. For every scenario, the report
-must use one of three answers:
+must use one of four answers:
 
 1. **Problem found**, with the evidence.
-2. **No problem found**, with the method and threshold used.
-3. **Could not check**, with the reason, such as "no patient IDs were given".
+2. **Please review**: weak evidence that a human must look at.
+3. **No problem found**, with the method and threshold used.
+4. **Could not check**, with the reason, such as "no patient IDs were given".

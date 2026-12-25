@@ -1,0 +1,37 @@
+# Limits for the duplicate and leakage checks.
+duplicates:
+  # pHash: more bits describe more detail. 16 x 16 gives 255 bits.
+  hash_size: 16
+  # Images with at most this many different bits are candidates.
+  max_hash_distance: 60
+  # With embeddings, the nearest neighbours of each image are candidates too,
+  # if their similarity (after removing the average embedding) is high enough.
+  neighbours: 5
+  min_similarity: 0.60
+  # A candidate counts only if the images correlate at least this much after one
+  # is slid and stretched over the other.
+  # Checked by eye on CIFAR-10: at 0.94 and above almost all sampled pairs were real
+  # copies ("near"); from 0.90 to 0.94 only about half were ("possible").
+  min_correlation: 0.90
+  strong_correlation: 0.94
+  # Nearly plain images are skipped here (the blank check reports them).
+  min_contrast: 3.0
+  # Also look for mirrored and rotated copies.
+  check_turns: true
+
+# IDs that must not be shared between splits, for example [patient_id, video_id].
+group_columns: []
+# IDs can also be read from the path. The part in brackets is the ID, for example:
+#   patient_id: "(patient_[0-9]+)"
+group_patterns: {}
+# A column with dates, for models that must predict the future.
+time_column: null
+train_split: train
+
+# Largest allowed difference in the share of a class between two splits.
+max_class_share_gap: 0.10
+
+# Used when suggesting a safe new split.
+suggested_split:
+  seed: 42
+  ratios: {train: 0.7, val: 0.2, test: 0.1}

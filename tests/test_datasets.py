@@ -39,18 +39,28 @@ def test_fetch_refuses_a_wrong_checksum(tmp_path: Path) -> None:
 def test_split_groups_uses_every_group_and_is_repeatable() -> None:
     """Every patient gets one split, with the requested share in each class."""
     groups = {f"{label}_{i}": label for label in ("A", "B") for i in range(100)}
-    result = split_groups(groups, RATIOS, seed=1)
+    sizes = dict.fromkeys(groups, 1)
+    result = split_groups(groups, sizes, RATIOS, seed=1)
     assert result.keys() == groups.keys()
-    assert result == split_groups(groups, RATIOS, seed=1)
+    assert result == split_groups(groups, sizes, RATIOS, seed=1)
     for label in ("A", "B"):
         splits = [split for group, split in result.items() if group.startswith(label)]
         assert [splits.count(name) for name in RATIOS] == [70, 20, 10]
 
 
+def test_split_groups_balances_images_not_patients() -> None:
+    """Patients with very different numbers of images still give a 70/20/10 split."""
+    sizes = {f"p{i}": 1 + i % 9 for i in range(120)}
+    result = split_groups(dict.fromkeys(sizes, "A"), sizes, RATIOS, seed=1)
+    for name, ratio in RATIOS.items():
+        images = sum(sizes[group] for group, split in result.items() if split == name)
+        assert abs(images / sum(sizes.values()) - ratio) < 0.02
+
+
 def test_split_groups_refuses_bad_ratios() -> None:
     """Shares that do not add up to 1 are an error."""
     with pytest.raises(ValueError, match="add up"):
-        split_groups({"a": "A"}, {"train": 0.5}, seed=1)
+        split_groups({"a": "A"}, {"a": 1}, {"train": 0.5}, seed=1)
 
 
 def test_cifar_batch_has_the_right_shape_and_channel_order() -> None:

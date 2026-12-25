@@ -13,6 +13,7 @@ import pickle
 import re
 import tarfile
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -126,7 +127,8 @@ def prepare_smc_lud(root: Path, files: dict[str, Path], config: dict) -> None:
     full = smc_rows(root, "split_for_train", patients)
     settings = config["patient_split"]
     labels = {row["patient_id"]: row["label"] for row in full}
-    new_split = split_groups(labels, settings["ratios"], settings["seed"])
+    sizes = Counter(row["patient_id"] for row in full)
+    new_split = split_groups(labels, sizes, settings["ratios"], settings["seed"])
     for name, release in (("full", "split_for_train"), ("clean", "clean_ver_for_train")):
         rows = smc_rows(root, release, patients)
         write_manifest(root / f"smc_lud_{name}_released.csv", rows)

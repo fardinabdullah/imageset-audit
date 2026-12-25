@@ -5,17 +5,21 @@ from collections.abc import Mapping
 
 
 def split_groups(
-    group_labels: Mapping[str, str], ratios: Mapping[str, float], seed: int
+    group_labels: Mapping[str, str],
+    group_sizes: Mapping[str, int],
+    ratios: Mapping[str, float],
+    seed: int,
 ) -> dict[str, str]:
     """Place each group (for example, a patient) in exactly one split.
 
-    Groups are shuffled and divided separately for each class, so every split
-    keeps about the same class balance.
+    Each class is divided separately, and image counts are balanced: the largest
+    groups are placed first, each in the split that still misses the most images.
 
     Args:
         group_labels: The class of each group.
-        ratios: The share of groups for each split. The shares must add up to 1.
-        seed: Makes the random split repeatable.
+        group_sizes: The number of images of each group.
+        ratios: The share of images for each split. The shares must add up to 1.
+        seed: Makes the random order of equally large groups repeatable.
 
     Returns:
         The split name of each group.
@@ -27,10 +31,11 @@ def split_groups(
     for label in sorted(set(group_labels.values())):
         groups = sorted(g for g, group_label in group_labels.items() if group_label == label)
         rng.shuffle(groups)
-        start, share = 0, 0.0
-        for split, ratio in ratios.items():
-            share += ratio
-            end = round(share * len(groups))
-            result.update(dict.fromkeys(groups[start:end], split))
-            start = end
+        groups.sort(key=lambda group: -group_sizes[group])
+        total = sum(group_sizes[group] for group in groups)
+        missing = {split: ratio * total for split, ratio in ratios.items()}
+        for group in groups:
+            split = max(missing, key=missing.get)
+            missing[split] -= group_sizes[group]
+            result[group] = split
     return result
